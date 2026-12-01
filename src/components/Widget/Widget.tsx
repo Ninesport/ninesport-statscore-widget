@@ -1,5 +1,6 @@
 import { useEffect, type FunctionComponent } from "react"
 import { loadStatscoreScript } from "../../services/statscore-loader"
+import { langTypeToLanguage } from "./language"
 
 /**
  * Statscore Widget 元件的 Props。
@@ -11,17 +12,24 @@ type WidgetProps = {
     configurationId: string
     /** 此特定 Widget 實例的唯一識別碼。如果您在同一個頁面有多個小工具，這非常重要。 */
     widgetId: string
-    /** 小工具的顯示語言 (例如: "en", "zh")。 */
-    language: string
+    /** 小工具的顯示語言， Ex: "en", "zh"*/
+    language?: string
+    /** 後台系統的語言類型。 Ex: "en", "zh-TW"*/
+    langType?: string
 }
 
 /**
  * 一個用於嵌入 Statscore 小工具的 React 元件。
  * 它會處理外部 Statscore 腳本的非同步載入，並在腳本準備就緒後初始化小工具。它能確保腳本只會被加入頁面一次。
  */
-const Widget: FunctionComponent<WidgetProps> = ({ lsportsEventId, configurationId, widgetId, language }) => {
+const Widget: FunctionComponent<WidgetProps> = ({ lsportsEventId, configurationId, widgetId, language, langType }) => {
     // 將包含小工具的 div 元素的唯一 ID。
     const widgetElementId = `STATSCOREWidget${widgetId}`
+
+    let lang = language || "en"
+    if (langType) {
+        lang = langTypeToLanguage(langType)
+    }
 
     useEffect(() => {
         let isMounted = true
@@ -38,7 +46,7 @@ const Widget: FunctionComponent<WidgetProps> = ({ lsportsEventId, configurationI
                         container,
                         configurationId,
                         // eventId 需要加上 'm:' 前綴。
-                        { language, eventId: `m:${lsportsEventId}` },
+                        { language: lang, eventId: `m:${lsportsEventId}` },
                         { loader: { enabled: true } },
                     )
                 }
